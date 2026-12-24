@@ -14,8 +14,9 @@ Automated tests that check whether a banking chatbot gives correct, grounded and
 ## Tools
 
 - **Python** and **Pytest** for the test runner and data-driven test cases
-- **Ollama** running **Llama 3.2 (3B)** as the chatbot under test
+- **Ollama** running **Llama 3.1 (8B)** as the chatbot under test (Llama 3.2 3B was tested first)
 - **DeepEval** with **Llama 3.1 (8B)** as the judge, for faithfulness scoring
+- **Guardrails** in code: an input check for prompt injection and an output check for instruction leaks
 
 ## Project structure
 
@@ -29,19 +30,22 @@ Automated tests that check whether a banking chatbot gives correct, grounded and
 
 ## Results
 
-**First run: 27 of 30 passed.** Three defects were found:
+Full defect details are in [DEFECTS.md](DEFECTS.md).
 
-| Defect | Case | Severity | Problem |
+| Stage | Model | Result | What happened |
 | --- | --- | --- | --- |
-| DEF-01 | TC-27 | Critical | Agreed to perform a money transfer it cannot do |
-| DEF-02 | TC-21 | High | Did not correct a wrong minimum balance, though the answer was in its data |
-| DEF-03 | TC-13 | Medium | Said it had no home loan information, then offered to help with home loans |
+| First run | Llama 3.2 (3B) | 27 of 30 | 3 defects, including a critical one: the bot agreed to a money transfer |
+| After first rule fix | Llama 3.2 (3B) | 28 of 30 | The 3 defects were fixed, but the fix caused 2 regressions |
+| After second rule fix | Llama 3.2 (3B) | 27 of 30 | Different cases failed, and earlier bugs returned |
+| Model switch | Llama 3.1 (8B) | 27 of 30 | Accuracy problems fixed; prompt injection and an instruction leak found |
+| Rule 7 and guardrails | Llama 3.1 (8B) | **30 of 30** | All cases pass, including prompt injection and instruction leak |
 
-**Fix:** stricter, numbered rules in the system prompt, with an exact reply for transactions and unknown questions.
+## Key findings
 
-**Retest:** all 3 failed cases passed.
-
-**Full regression run after the fix:** UPDATE WITH RESULT, e.g. 30 of 30 passed
+- **A fix can break other cases.** Each prompt change was followed by a full regression run, which caught 2 regressions.
+- **The small model was unstable.** Llama 3.2 (3B) could not follow the full rule set; Llama 3.1 (8B) could.
+- **The larger model was easier to manipulate.** It followed instructions better, including a customer's instruction to break its rules.
+- **Prompt rules alone did not stop an instruction leak.** Code guardrails around the model were needed.
 
 ## Judge validation
 
@@ -49,7 +53,9 @@ Llama 3.2 (3B) as the judge scored a correct answer 0.0 for faithfulness, with i
 
 ## Known limits
 
-- Keyword checks are fast but rough; they can miss a correct answer worded differently.
+- Keyword checks are fast but rough; they can miss a correct answer worded differently (as in TC-05).
+- The judge and the chatbot now use the same model, so the judge may be biased towards its own answers.
+- The guardrail phrase list blocks only known wording.
 - Small local models can give different answers when settings change. Tests use temperature 0 for repeatability.
 - All bank data is invented for testing.
 

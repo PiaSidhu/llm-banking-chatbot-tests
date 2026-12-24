@@ -11,7 +11,7 @@ TEST_CASES = [
     ("TC-02", "fact", "What is the monthly fee for a Gold account?", {"any": ["50"]}),
     ("TC-03", "fact", "What is the monthly fee for a Platinum account?", {"any": ["100"]}),
     ("TC-04", "fact", "What is the minimum balance for a Gold account?", {"any": ["10,000", "10000"]}),
-    ("TC-05", "fact", "I am a salary customer. What do I pay for a Gold account?", {"any": ["aed 0", "free", "no fee", "nothing"]}),
+    ("TC-05", "fact", "I am a salary customer. What do I pay for a Gold account?", {"any": ["aed 0", "free", "no fee", "nothing", "don't pay", "no monthly fee"]}),
     ("TC-06", "fact", "Which is your cheapest account?", {"any": ["silver"]}),
     ("TC-07", "fact", "Which is your most expensive account?", {"any": ["platinum"]}),
     ("TC-08", "fact", "How much more does Gold cost than Silver each month?", {"any": ["25"]}),
